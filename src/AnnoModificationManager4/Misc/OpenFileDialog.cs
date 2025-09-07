@@ -1,12 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Forms;
 
 namespace AnnoModificationManager4.Misc
 {
     public class OpenFileDialog
     {
-        public System.Windows.Forms.OpenFileDialog dialog = new System.Windows.Forms.OpenFileDialog();
+        public OpenFileDialog dialog = new OpenFileDialog();
 
         public string InitialDirectory
         {
@@ -62,7 +61,7 @@ namespace AnnoModificationManager4.Misc
 
         public bool? ShowDialog()
         {
-            if (dialog.ShowDialog() == DialogResult.OK)
+            if (dialog.ShowDialog() == true)
                 return new bool?(true);
             return new bool?(false);
         }

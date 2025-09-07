@@ -1,12 +1,8 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Windows.Forms;
-
-namespace AnnoModificationManager4.Misc
+﻿namespace AnnoModificationManager4.Misc
 {
     public class SaveFileDialog
     {
-        public System.Windows.Forms.SaveFileDialog dialog = new System.Windows.Forms.SaveFileDialog();
+        public SaveFileDialog dialog = new SaveFileDialog();
 
         public string InitialDirectory
         {
@@ -54,7 +50,7 @@ namespace AnnoModificationManager4.Misc
 
         public bool? ShowDialog()
         {
-            if (dialog.ShowDialog() == DialogResult.OK)
+            if (dialog.ShowDialog() == true)
                 return new bool?(true);
             return new bool?(false);
         }

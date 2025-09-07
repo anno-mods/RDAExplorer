@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using Microsoft.Win32;
 
 namespace FileDBGenerator
 {
@@ -55,11 +56,15 @@ namespace FileDBGenerator
 
         private void button_SelectRDAFiles_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new Microsoft.WindowsAPICodePack.Dialogs.CommonOpenFileDialog();
-            dialog.IsFolderPicker = true;
-            dialog.InitialDirectory = this.FindRDAFilesInitialDirectory();
-            if (dialog.ShowDialog(this) == Microsoft.WindowsAPICodePack.Dialogs.CommonFileDialogResult.Ok) {
-                this.SelectRDAFilesFolder(dialog.FileName);
+            var dialog = new OpenFolderDialog
+            {
+                InitialDirectory = this.FindRDAFilesInitialDirectory(),
+                Title = "Select RDA files folder"
+            };
+
+            if (dialog.ShowDialog(this) == true)
+            {
+                this.SelectRDAFilesFolder(dialog.FolderName);
             }
         }
 
@@ -115,22 +120,37 @@ namespace FileDBGenerator
 
         private void button_SelectOutputFileDB_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new Microsoft.WindowsAPICodePack.Dialogs.CommonSaveFileDialog();
-            dialog.InitialDirectory = this.viewModel.RDAFilesFolder;
-            dialog.DefaultFileName = "file.db";
-            dialog.Filters.Add(new Microsoft.WindowsAPICodePack.Dialogs.CommonFileDialogFilter("Anno 2205/1800 File Index", "*.db"));
-            if (dialog.ShowDialog(this) == Microsoft.WindowsAPICodePack.Dialogs.CommonFileDialogResult.Ok) {
+
+            var dialog = new SaveFileDialog
+            {
+                InitialDirectory = this.viewModel.RDAFilesFolder,
+                FileName = "file.db",
+                Filter = "Anno 2205/1800 File Index (*.db)|*.db",
+                AddExtension = true,
+                DefaultExt = "db",
+                OverwritePrompt = true
+            };
+
+            if (dialog.ShowDialog(this) == true)
+            {
                 this.viewModel.OutputFileDB = dialog.FileName;
             }
         }
 
         private void button_SelectOutputChecksumDB_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new Microsoft.WindowsAPICodePack.Dialogs.CommonSaveFileDialog();
-            dialog.InitialDirectory = this.viewModel.RDAFilesFolder;
-            dialog.DefaultFileName = "checksum.db";
-            dialog.Filters.Add(new Microsoft.WindowsAPICodePack.Dialogs.CommonFileDialogFilter("Anno 1800 checksum file", "*.db"));
-            if (dialog.ShowDialog(this) == Microsoft.WindowsAPICodePack.Dialogs.CommonFileDialogResult.Ok) {
+            var dialog = new SaveFileDialog
+            {
+                InitialDirectory = this.viewModel.RDAFilesFolder,
+                FileName = "checksum.db",
+                Filter = "Anno 1800 checksum file (*.db)|*.db",
+                AddExtension = true,
+                DefaultExt = "db",
+                OverwritePrompt = true
+            };
+
+            if (dialog.ShowDialog(this) == true)
+            {
                 this.viewModel.OutputChecksumDB = dialog.FileName;
             }
         }

@@ -1,10 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net461</TargetFrameworks>
     <DefineConstants>$(DefineConstants);LINQ;NDESK_OPTIONS</DefineConstants>
     <AssemblyName>NDesk.Options</AssemblyName>
     <VersionPrefix>0.2.1.1</VersionPrefix>
+    <TargetFramework>net8.0</TargetFramework>
   </PropertyGroup>
 
 </Project>

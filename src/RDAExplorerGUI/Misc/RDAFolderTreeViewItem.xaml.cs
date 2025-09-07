@@ -1,6 +1,7 @@
 ﻿using AnnoModificationManager4.Controls;
 using AnnoModificationManager4.Misc;
 using AnnoModificationManager4.UserInterface.Misc;
+using Microsoft.Win32;
 using RDAExplorer;
 using RDAExplorerGUI.Controls;
 using RDAExplorerGUI.Properties;
@@ -12,7 +13,6 @@ using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Forms;
 using System.Windows.Threading;
 
 namespace RDAExplorerGUI.Misc
@@ -102,12 +102,17 @@ namespace RDAExplorerGUI.Misc
 
         private void context_Extract_Click(object sender, RoutedEventArgs e)
         {
-            FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog();
-            folderBrowserDialog.SelectedPath = Settings.Default.LastSelectedPathForExtraction;
-            if (folderBrowserDialog.ShowDialog() != DialogResult.OK)
-                return;
+            var folderDialog = new OpenFolderDialog
+            {
+                Title = "Select Folder",
+                InitialDirectory = Settings.Default.LastSelectedPathForExtraction
+            };
 
-            Settings.Default.LastSelectedPathForExtraction = folderBrowserDialog.SelectedPath; // Settings are saved when the application exits
+            if (folderDialog.ShowDialog() == false)
+            {
+                return;
+            }
+            Settings.Default.LastSelectedPathForExtraction = folderDialog.FolderName; // Settings are saved when the application exits
 
             BackgroundWorker wrk = new BackgroundWorker();
             wrk.WorkerReportsProgress = true;
@@ -122,7 +127,7 @@ namespace RDAExplorerGUI.Misc
                 MainWindow.CurrentMainWindow.label_Status.Text = MainWindow.CurrentMainWindow.CurrentReader.rdaFolder.GetAllFiles().Count + " files";
                 MainWindow.CurrentMainWindow.progressBar_Status.Visibility = Visibility.Collapsed;
             }));
-            wrk.DoWork += (s, e2) => RDAExplorer.RDAFileExtension.ExtractAll(Folder.GetAllFiles(), folderBrowserDialog.SelectedPath, wrk);
+            wrk.DoWork += (s, e2) => RDAExplorer.RDAFileExtension.ExtractAll(Folder.GetAllFiles(), folderDialog.FolderName, wrk);
             wrk.RunWorkerAsync();
         }
 
@@ -152,13 +157,19 @@ namespace RDAExplorerGUI.Misc
 
         private void context_AddFolder_Click(object sender, RoutedEventArgs e)
         {
-            FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog();
-            if (folderBrowserDialog.ShowDialog() != DialogResult.OK)
-                return;
-            List<RDAFile> files = new List<RDAFile>();
-            foreach (string str in Directory.GetFiles(folderBrowserDialog.SelectedPath, "*", SearchOption.AllDirectories))
+            var folderDialog = new OpenFolderDialog
             {
-                string folderpath = (Folder.FullPath + "\\" + (Path.GetFileName(folderBrowserDialog.SelectedPath) + "\\" + Path.GetDirectoryName(str).Replace(folderBrowserDialog.SelectedPath, "")).Trim('\\')).Trim('\\');
+                Title = "Select Folder"
+            };
+
+            if (folderDialog.ShowDialog() == false)
+            {
+                return;
+            }
+            List<RDAFile> files = new List<RDAFile>();
+            foreach (string str in Directory.GetFiles(folderDialog.FolderName, "*", SearchOption.AllDirectories))
+            {
+                string folderpath = (Folder.FullPath + "\\" + (Path.GetFileName(folderDialog.FolderName) + "\\" + Path.GetDirectoryName(str).Replace(folderDialog.FolderName, "")).Trim('\\')).Trim('\\');
                 string rdaDestFile = RDAFile.FileNameToRDAFileName(str, folderpath);
                 RDAFile rdafile = Folder.GetAllFiles().Find(f => f.FileName == rdaDestFile);
                 if (rdafile == null)
@@ -176,13 +187,19 @@ namespace RDAExplorerGUI.Misc
 
         private void context_AddFolderAsRoot_Click(object sender, RoutedEventArgs e)
         {
-            FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog();
-            if (folderBrowserDialog.ShowDialog() != DialogResult.OK)
-                return;
-            List<RDAFile> files = new List<RDAFile>();
-            foreach (string str in Directory.GetFiles(folderBrowserDialog.SelectedPath, "*", SearchOption.AllDirectories))
+            var folderDialog = new OpenFolderDialog
             {
-                string folderpath = (Folder.FullPath + "\\" + Path.GetDirectoryName(str).Replace(folderBrowserDialog.SelectedPath, "")).Trim('\\');
+                Title = "Select Folder"
+            };
+
+            if (folderDialog.ShowDialog() == false)
+            {
+                return;
+            }
+            List<RDAFile> files = new List<RDAFile>();
+            foreach (string str in Directory.GetFiles(folderDialog.FolderName, "*", SearchOption.AllDirectories))
+            {
+                string folderpath = (Folder.FullPath + "\\" + Path.GetDirectoryName(str).Replace(folderDialog.FolderName, "")).Trim('\\');
                 string rdaDestFile = RDAFile.FileNameToRDAFileName(str, folderpath);
                 RDAFile rdafile = Folder.GetAllFiles().Find((Predicate<RDAFile>)(f => f.FileName == rdaDestFile));
                 if (rdafile == null)
