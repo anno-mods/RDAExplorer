@@ -5,7 +5,7 @@ namespace AnnoModificationManager4.Misc
 {
     public class OpenFileDialog
     {
-        public OpenFileDialog dialog = new OpenFileDialog();
+        public Microsoft.Win32.OpenFileDialog dialog = new Microsoft.Win32.OpenFileDialog();
 
         public string InitialDirectory
         {

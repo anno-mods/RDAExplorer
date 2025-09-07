@@ -2,7 +2,7 @@
 {
     public class SaveFileDialog
     {
-        public SaveFileDialog dialog = new SaveFileDialog();
+        public Microsoft.Win32.SaveFileDialog dialog = new ();
 
         public string InitialDirectory
         {
