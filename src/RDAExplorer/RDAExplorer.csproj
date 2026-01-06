@@ -5,7 +5,4 @@
     <ApplicationVersion>1.0.3.0</ApplicationVersion>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
   </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="SharpZipLib" Version="1.3.3" />
-  </ItemGroup>
 </Project>
