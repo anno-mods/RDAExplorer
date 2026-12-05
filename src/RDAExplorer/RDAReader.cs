@@ -15,6 +15,7 @@ namespace RDAExplorer
         public RDAFolder rdaFolder = new RDAFolder(FileHeader.Version.Version_2_2);
         public string FileName;
         private BinaryReader read;
+        private readonly List<RDAMemoryResidentHelper> memoryResidents = new List<RDAMemoryResidentHelper>();
         private FileHeader fileHeader;
         public uint rdaReadBlocks;
         private List<RDASkippedDataSection> skippedDataSections = new List<RDASkippedDataSection>();
@@ -61,44 +62,67 @@ namespace RDAExplorer
 
         public void ReadRDAFile()
         {
-            ReadRDAFile(new FileStream(FileName, FileMode.Open));
+            if (read != null)
+                throw new InvalidOperationException("Dispose the current archive before reading another archive.");
+            ReadRDAFile(new FileStream(FileName, FileMode.Open, FileAccess.Read, FileShare.Read));
         }
 
-        public void ReadRDAFile(Stream stream)
+        /// <summary>
+        /// Reads an archive from offset zero of a readable, seekable stream.
+        /// Keep this reader and the stream alive until all entry data has been read.
+        /// By default disposing the reader closes the stream; use leaveOpen to retain ownership.
+        /// </summary>
+        public void ReadRDAFile(Stream stream, bool leaveOpen = false)
         {
-            read = new BinaryReader(stream);
+            ArgumentNullException.ThrowIfNull(stream);
+            if (!stream.CanRead || !stream.CanSeek)
+                throw new ArgumentException("The RDA stream must be readable and seekable.", nameof(stream));
+            if (read != null)
+                throw new InvalidOperationException("Dispose the current archive before reading another archive.");
 
-            byte[] firstTwoBytes = read.ReadBytes(2); read.BaseStream.Position = 0;
-            if (firstTwoBytes[0] == 'R' && firstTwoBytes[1] == '\0')
+            read = new BinaryReader(stream, Encoding.UTF8, leaveOpen);
+            try
             {
-                fileHeader = ReadFileHeader(read, FileHeader.Version.Version_2_0);
+                stream.Position = 0;
+                byte[] firstTwoBytes = read.ReadBytes(2); read.BaseStream.Position = 0;
+                if (firstTwoBytes.Length != 2)
+                    throw new InvalidDataException("Truncated RDA header.");
+                if (firstTwoBytes[0] == 'R' && firstTwoBytes[1] == '\0')
+                {
+                    fileHeader = ReadFileHeader(read, FileHeader.Version.Version_2_0);
+                }
+                else if (firstTwoBytes[0] == 'R' && firstTwoBytes[1] == 'e')
+                {
+                    fileHeader = ReadFileHeader(read, FileHeader.Version.Version_2_2);
+                }
+                else
+                {
+                    throw new InvalidDataException("Invalid or unsupported RDA file!");
+                }
+
+                rdaReadBlocks = 0;
+                skippedDataSections.Clear();
+
+                ulong beginningOfDataSection = (ulong)read.BaseStream.Position;
+                ulong currentBlockOffset = fileHeader.firstBlockOffset;
+                while (currentBlockOffset < (ulong)read.BaseStream.Length)
+                {
+                    ulong nextBlockOffset = ReadBlock(currentBlockOffset, beginningOfDataSection);
+                    beginningOfDataSection = currentBlockOffset + BlockInfo.GetSize(fileHeader.version);
+                    currentBlockOffset = nextBlockOffset;
+                }
+
+                // When writing we need to make sure that the section that is latest in the file is the last one in this list.
+                skippedDataSections.Sort((a, b) => a.offset.CompareTo(b.offset));
+
+                rdaFolder = RDAFolder.GenerateFrom(rdaFileEntries, fileHeader.version);
+                UpdateOutput("Done. " + rdaFileEntries.Count + " files. " + rdaReadBlocks + " blocks read, " + NumSkippedBlocks + " encrypted blocks skipped (" + NumSkippedFiles + " files).");
             }
-            else if (firstTwoBytes[0] == 'R' && firstTwoBytes[1] == 'e')
+            catch
             {
-                fileHeader = ReadFileHeader(read, FileHeader.Version.Version_2_2);
+                ReleaseArchive();
+                throw;
             }
-            else
-            {
-                throw new Exception("Invalid or unsupported RDA file!");
-            }
-
-            rdaReadBlocks = 0;
-            skippedDataSections.Clear();
-
-            ulong beginningOfDataSection = (ulong)read.BaseStream.Position;
-            ulong currentBlockOffset = fileHeader.firstBlockOffset;
-            while (currentBlockOffset < (ulong)read.BaseStream.Length)
-            {
-                ulong nextBlockOffset = ReadBlock(currentBlockOffset, beginningOfDataSection);
-                beginningOfDataSection = currentBlockOffset + BlockInfo.GetSize(fileHeader.version);
-                currentBlockOffset = nextBlockOffset;
-            }
-
-            // When writing we need to make sure that the section that is latest in the file is the last one in this list.
-            skippedDataSections.Sort((a, b) => a.offset.CompareTo(b.offset));
-
-            rdaFolder = RDAFolder.GenerateFrom(rdaFileEntries, fileHeader.version);
-            UpdateOutput("Done. " + rdaFileEntries.Count + " files. " + rdaReadBlocks + " blocks read, " + NumSkippedBlocks + " encrypted blocks skipped (" + NumSkippedFiles + " files).");
         }
 
         private static FileHeader ReadFileHeader(BinaryReader reader, FileHeader.Version expectedVersion)
@@ -122,7 +146,7 @@ namespace RDAExplorer
             }
             else
             {
-                throw new Exception("Invalid or unsupported RDA file!");
+                throw new InvalidDataException("Invalid or unsupported RDA file!");
             }
         }
 
@@ -204,7 +228,16 @@ namespace RDAExplorer
                 if (isEncrypted)
                     numArray2 = BinaryExtension.Decrypt(numArray2, decryptionSeed);
                 if (isCompressed)
-                    numArray2 = ZLib.ZLib.Uncompress(numArray2, (int)blockInfo.decompressedSize);
+                {
+                    try
+                    {
+                        numArray2 = ZLib.ZLib.Uncompress(numArray2, checked((int)blockInfo.decompressedSize));
+                    }
+                    catch (InvalidDataException ex)
+                    {
+                        throw new InvalidDataException($"Cannot decompress the RDA directory at block offset {Offset}: {ex.Message}", ex);
+                    }
+                }
 
                 RDAMemoryResidentHelper mrm = null;
                 if (isMemoryResident)
@@ -213,6 +246,7 @@ namespace RDAExplorer
                     ulong compressedSize = ReadUIntVersionAware(read);
                     ulong uncompressedSize = ReadUIntVersionAware(read);
                     mrm = new RDAMemoryResidentHelper(beginningOfHeader - blockInfo.directorySize - compressedSize, uncompressedSize, compressedSize, read.BaseStream, blockInfo, fileHeader.version);
+                    memoryResidents.Add(mrm);
                 }
 
                 uint dirEntrySize = DirEntry.GetSize(fileHeader.version);
@@ -258,16 +292,25 @@ namespace RDAExplorer
             // TODO memory resident?
         }
 
+        private void ReleaseArchive()
+        {
+            read?.Dispose();
+            read = null;
+            foreach (var resident in memoryResidents)
+                resident.Dispose();
+            memoryResidents.Clear();
+            rdaFileEntries.Clear();
+            rdaReadBlocks = 0;
+            skippedDataSections.Clear();
+            rdaFolder = new RDAFolder(FileHeader.Version.Version_2_2);
+        }
+
         public void Dispose()
         {
-            if (read != null)
-                read.Close();
-            rdaFileEntries.Clear();
-            rdaFolder = null;
+            ReleaseArchive();
             foreach (Stream stream in RDAFileStreamCache.Cache.Values)
                 stream.Close();
             RDAFileStreamCache.Cache.Clear();
-            GC.Collect();
         }
     }
 }

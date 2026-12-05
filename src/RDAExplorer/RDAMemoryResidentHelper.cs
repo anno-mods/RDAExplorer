@@ -18,15 +18,23 @@ namespace RDAExplorer
             DataSize = datasize;
             Compressed = compressed;
             Info = info;
-            Data = new MemoryStream();
             byte[] numArray = new byte[compressed];
             datasource.Position = (long)offset;
-            datasource.Read(numArray, 0, (int)compressed);
+            datasource.ReadExactly(numArray);
             if ((info.flags & 2) == 2)
                 numArray = BinaryExtension.Decrypt(numArray, BinaryExtension.GetDecryptionSeed(version));
             if ((info.flags & 1) == 1)
-                numArray = ZLib.ZLib.Uncompress(numArray, (int)datasize);
-            Data.Write(numArray, 0, numArray.Length);
+            {
+                try
+                {
+                    numArray = ZLib.ZLib.Uncompress(numArray, checked((int)datasize));
+                }
+                catch (InvalidDataException ex)
+                {
+                    throw new InvalidDataException($"Cannot decompress the memory-resident RDA block at offset {offset}: {ex.Message}", ex);
+                }
+            }
+            Data = new MemoryStream(numArray, writable: false);
         }
 
         public void Dispose()

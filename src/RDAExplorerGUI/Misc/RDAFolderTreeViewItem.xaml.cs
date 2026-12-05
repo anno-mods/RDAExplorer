@@ -108,7 +108,7 @@ namespace RDAExplorerGUI.Misc
                 InitialDirectory = Settings.Default.LastSelectedPathForExtraction
             };
 
-            if (folderDialog.ShowDialog() == false)
+            if (folderDialog.ShowDialog() != true)
             {
                 return;
             }
@@ -126,6 +126,8 @@ namespace RDAExplorerGUI.Misc
             {
                 MainWindow.CurrentMainWindow.label_Status.Text = MainWindow.CurrentMainWindow.CurrentReader.rdaFolder.GetAllFiles().Count + " files";
                 MainWindow.CurrentMainWindow.progressBar_Status.Visibility = Visibility.Collapsed;
+                if (e2.Error != null)
+                    MessageWindow.Show(e2.Error.Message);
             }));
             wrk.DoWork += (s, e2) => RDAExplorer.RDAFileExtension.ExtractAll(Folder.GetAllFiles(), folderDialog.FolderName, wrk);
             wrk.RunWorkerAsync();
@@ -162,7 +164,7 @@ namespace RDAExplorerGUI.Misc
                 Title = "Select Folder"
             };
 
-            if (folderDialog.ShowDialog() == false)
+            if (folderDialog.ShowDialog() != true)
             {
                 return;
             }
@@ -192,7 +194,7 @@ namespace RDAExplorerGUI.Misc
                 Title = "Select Folder"
             };
 
-            if (folderDialog.ShowDialog() == false)
+            if (folderDialog.ShowDialog() != true)
             {
                 return;
             }

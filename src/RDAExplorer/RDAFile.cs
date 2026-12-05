@@ -39,14 +39,23 @@ namespace RDAExplorer
                 if ((Flags & Flag.Encrypted) == Flag.Encrypted)
                     numArray = BinaryExtension.Decrypt(numArray, BinaryExtension.GetDecryptionSeed(Version));
                 if ((Flags & Flag.Compressed) == Flag.Compressed)
-                    numArray = ZLib.ZLib.Uncompress(numArray, (int)UncompressedSize);
+                {
+                    try
+                    {
+                        numArray = ZLib.ZLib.Uncompress(numArray, checked((int)UncompressedSize));
+                    }
+                    catch (InvalidDataException ex)
+                    {
+                        throw new InvalidDataException($"Cannot decompress '{FileName}': {ex.Message}", ex);
+                    }
+                }
             }
             return numArray;
         }
 
         public void ExtractToRoot(string folder)
         {
-            string str = folder + "\\" + FileName.Replace("/", "\\");
+            string str = Path.Combine(folder, FileName.Replace('/', Path.DirectorySeparatorChar));
             string directoryName = Path.GetDirectoryName(str);
             if (!Directory.Exists(directoryName))
                 Directory.CreateDirectory(directoryName);

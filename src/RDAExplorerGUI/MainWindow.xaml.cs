@@ -167,7 +167,7 @@ namespace RDAExplorerGUI
                 Title = "Select Folder"
             };
 
-            if (folderDialog.ShowDialog() == false)
+            if (folderDialog.ShowDialog() != true)
             {
                 return;
             }
@@ -197,7 +197,7 @@ namespace RDAExplorerGUI
                 Title = "Select Folder"
             };
 
-            if (folderDialog.ShowDialog() == false)
+            if (folderDialog.ShowDialog() != true)
             {
                 return;
             }
@@ -354,7 +354,7 @@ namespace RDAExplorerGUI
                 InitialDirectory = Settings.Default.LastSelectedPathForExtraction
             };
 
-            if (folderDialog.ShowDialog() == false)
+            if (folderDialog.ShowDialog() != true)
             {
                 return;
             }
@@ -396,7 +396,7 @@ namespace RDAExplorerGUI
                 InitialDirectory = Settings.Default.LastSelectedPathForExtraction
             };
 
-            if (folderDialog.ShowDialog() == false)
+            if (folderDialog.ShowDialog() != true)
             {
                 return;
             }
