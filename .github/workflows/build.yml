@@ -1,0 +1,39 @@
+name: Build and test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  core:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet test tests/RDAExplorer.Tests/RDAExplorer.Tests.csproj -c Release
+      - run: dotnet test lib/AnnoRDA/AnnoRDA.Tests/AnnoRDA.Tests.csproj -c Release
+      - run: dotnet build src/Unrda/Unrda.csproj -c Release
+      - run: dotnet build src/FileDBTool/FileDBTool.csproj -c Release
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build RDAExplorer.sln -c Release
+      - shell: pwsh
+        run: ./scripts/Create-Release-Build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RDAExplorer-win-x64
+          path: build/*.zip
