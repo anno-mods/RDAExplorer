@@ -20,7 +20,11 @@ public class ReaderTests
         {
             using var stream = new MemoryStream(Encoding.UTF8.GetBytes("overwrite"));
             using var binary = new BinaryReader(stream);
-            var entry = new RDAFile { BinaryFile = binary, CompressedSize = 9 };
+            var entry = new RDAFile {
+                BinaryFile = binary,
+                CompressedSize = 9,
+                TimeStamp = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            };
             string outside = Path.Combine(directory, "escaped.txt");
             foreach (string name in new[] {
                 "../escaped.txt", "sub/../../escaped.txt", "..\\escaped.txt", outside,
