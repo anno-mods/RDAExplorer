@@ -10,6 +10,36 @@ using Xunit;
 
 public class ReaderTests
 {
+    [Fact]
+    public void ExtractionRejectsPathsOutsideItsOutputDirectory()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+        string output = Path.Combine(directory, "output");
+        Directory.CreateDirectory(output);
+        try
+        {
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes("overwrite"));
+            using var binary = new BinaryReader(stream);
+            var entry = new RDAFile { BinaryFile = binary, CompressedSize = 9 };
+            string outside = Path.Combine(directory, "escaped.txt");
+            foreach (string name in new[] {
+                "../escaped.txt", "sub/../../escaped.txt", "..\\escaped.txt", outside,
+                "C:\\escaped.txt", "C:escaped.txt", "\\\\host\\share\\escaped.txt", "file:stream", "", "."
+            })
+            {
+                entry.FileName = name;
+                Assert.Throws<InvalidDataException>(() => entry.ExtractToRoot(output));
+            }
+            Assert.False(System.IO.File.Exists(outside));
+            Assert.Empty(Directory.GetFileSystemEntries(output));
+
+            entry.FileName = "data/nested.txt";
+            entry.ExtractToRoot(output);
+            Assert.Equal("overwrite", System.IO.File.ReadAllText(Path.Combine(output, "data", "nested.txt")));
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

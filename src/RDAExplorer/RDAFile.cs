@@ -55,7 +55,21 @@ namespace RDAExplorer
 
         public void ExtractToRoot(string folder)
         {
-            string str = Path.Combine(folder, FileName.Replace('/', Path.DirectorySeparatorChar));
+            // Archive paths always use forward slashes; normalize backslashes as well
+            // so the same entry cannot escape the output directory on another OS.
+            string relativePath = FileName.Replace('\\', '/');
+            if (string.IsNullOrEmpty(relativePath) || relativePath.StartsWith("/") ||
+                relativePath.Contains(':') || Path.IsPathRooted(relativePath))
+                throw new InvalidDataException($"Invalid extraction path '{FileName}'.");
+
+            string root = Path.GetFullPath(folder);
+            if (!Path.EndsInDirectorySeparator(root))
+                root += Path.DirectorySeparatorChar;
+            string str = Path.GetFullPath(Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar)));
+            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (!str.StartsWith(root, comparison))
+                throw new InvalidDataException($"Extraction path '{FileName}' escapes the output directory.");
+
             string directoryName = Path.GetDirectoryName(str);
             if (!Directory.Exists(directoryName))
                 Directory.CreateDirectory(directoryName);
