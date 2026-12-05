@@ -1,11 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
-    <OutputType>Exe</OutputType>
+    <OutputType>WinExe</OutputType>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <UseWindowsForms>true</UseWindowsForms>
     <UseWPF>true</UseWPF>
-    <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
     <Platforms>AnyCPU;x86</Platforms>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
@@ -23,71 +21,70 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\folder_link.png" />
-    <Resource Include="Images\Headers\headerimage_n05.jpg" />
+    <Resource Include="Images\headers\headerimage_n05.jpg" />
     <Resource Include="Images\icon.ico" />
-    <Resource Include="Images\Icons\add.png" />
-    <Resource Include="Images\Icons\amm4_icon_16.png" />
-    <Resource Include="Images\Icons\anno_addon_16.png" />
-    <Resource Include="Images\Icons\anno_retail_16.png" />
-    <Resource Include="Images\Icons\arrow_refresh.png" />
-    <Resource Include="Images\Icons\asterisk_yellow.png" />
-    <Resource Include="Images\Icons\bin.png" />
-    <Resource Include="Images\Icons\brick.png" />
-    <Resource Include="Images\Icons\bullet_arrow_down.png" />
-    <Resource Include="Images\Icons\bullet_white.png" />
-    <Resource Include="Images\Icons\cog.png" />
-    <Resource Include="Images\Icons\cross.png" />
-    <Resource Include="Images\Icons\cut.png" />
-    <Resource Include="Images\Icons\delete.png" />
-    <Resource Include="Images\Icons\disk.png" />
-    <Resource Include="Images\Icons\disk_multiple.png" />
-    <Resource Include="Images\Icons\error.png" />
-    <Resource Include="Images\Icons\exclamation.png" />
-    <Resource Include="Images\Icons\folder.png" />
-    <Resource Include="Images\Icons\folder_add.png" />
-    <Resource Include="Images\Icons\folder_explore.png" />
-    <Resource Include="Images\Icons\folder_star.png" />
-    <Resource Include="Images\Icons\folder_star_blue.png" />
-    <Resource Include="Images\Icons\help.png" />
-    <Resource Include="Images\Icons\hourglass.png" />
-    <Resource Include="Images\Icons\icon_addon.png" />
-    <Resource Include="Images\Icons\icon_retail.png" />
-    <Resource Include="Images\Icons\information.png" />
-    <Resource Include="Images\Icons\key.png" />
-    <Resource Include="Images\Icons\key_add.png" />
-    <Resource Include="Images\Icons\key_go.png" />
-    <Resource Include="Images\Icons\page_paste.png" />
-    <Resource Include="Images\Icons\page_white.png" />
-    <Resource Include="Images\Icons\page_white_code.png" />
-    <Resource Include="Images\Icons\page_white_copy.png" />
-    <Resource Include="Images\Icons\page_white_gear.png" />
-    <Resource Include="Images\Icons\page_white_picture.png" />
-    <Resource Include="Images\Icons\page_white_text.png" />
-    <Resource Include="Images\Icons\pencil.png" />
-    <Resource Include="Images\Icons\plugin_disabled.png" />
-    <Resource Include="Images\Icons\resultset_bottom.png" />
-    <Resource Include="Images\Icons\resultset_next.png" />
-    <Resource Include="Images\Icons\resultset_top.png" />
-    <Resource Include="Images\Icons\shape_handles.png" />
-    <Resource Include="Images\Icons\sound.png" />
-    <Resource Include="Images\Icons\table.png" />
-    <Resource Include="Images\Icons\tag.png" />
-    <Resource Include="Images\Icons\tag_dark.png" />
-    <Resource Include="Images\Icons\textfield.png" />
-    <Resource Include="Images\Icons\text_list_bullets.png" />
-    <Resource Include="Images\Icons\text_numeric.png" />
-    <Resource Include="Images\Icons\text_signature.png" />
-    <Resource Include="Images\Icons\tick.png" />
-    <Resource Include="Images\Icons\timeline_marker.png" />
-    <Resource Include="Images\Icons\world.png" />
-    <Resource Include="Images\Icons\zoom.png" />
+    <Resource Include="Images\icons\add.png" />
+    <Resource Include="Images\icons\amm4_icon_16.png" />
+    <Resource Include="Images\icons\anno_addon_16.png" />
+    <Resource Include="Images\icons\anno_retail_16.png" />
+    <Resource Include="Images\icons\arrow_refresh.png" />
+    <Resource Include="Images\icons\asterisk_yellow.png" />
+    <Resource Include="Images\icons\bin.png" />
+    <Resource Include="Images\icons\brick.png" />
+    <Resource Include="Images\icons\bullet_arrow_down.png" />
+    <Resource Include="Images\icons\bullet_white.png" />
+    <Resource Include="Images\icons\cog.png" />
+    <Resource Include="Images\icons\cross.png" />
+    <Resource Include="Images\icons\cut.png" />
+    <Resource Include="Images\icons\delete.png" />
+    <Resource Include="Images\icons\disk.png" />
+    <Resource Include="Images\icons\disk_multiple.png" />
+    <Resource Include="Images\icons\error.png" />
+    <Resource Include="Images\icons\exclamation.png" />
+    <Resource Include="Images\icons\folder.png" />
+    <Resource Include="Images\icons\folder_add.png" />
+    <Resource Include="Images\icons\folder_explore.png" />
+    <Resource Include="Images\icons\folder_star.png" />
+    <Resource Include="Images\icons\folder_star_blue.png" />
+    <Resource Include="Images\icons\help.png" />
+    <Resource Include="Images\icons\hourglass.png" />
+    <Resource Include="Images\icons\icon_addon.png" />
+    <Resource Include="Images\icons\icon_retail.png" />
+    <Resource Include="Images\icons\information.png" />
+    <Resource Include="Images\icons\key.png" />
+    <Resource Include="Images\icons\key_add.png" />
+    <Resource Include="Images\icons\key_go.png" />
+    <Resource Include="Images\icons\page_paste.png" />
+    <Resource Include="Images\icons\page_white.png" />
+    <Resource Include="Images\icons\page_white_code.png" />
+    <Resource Include="Images\icons\page_white_copy.png" />
+    <Resource Include="Images\icons\page_white_gear.png" />
+    <Resource Include="Images\icons\page_white_picture.png" />
+    <Resource Include="Images\icons\page_white_text.png" />
+    <Resource Include="Images\icons\pencil.png" />
+    <Resource Include="Images\icons\plugin_disabled.png" />
+    <Resource Include="Images\icons\resultset_bottom.png" />
+    <Resource Include="Images\icons\resultset_next.png" />
+    <Resource Include="Images\icons\resultset_top.png" />
+    <Resource Include="Images\icons\shape_handles.png" />
+    <Resource Include="Images\icons\sound.png" />
+    <Resource Include="Images\icons\table.png" />
+    <Resource Include="Images\icons\tag.png" />
+    <Resource Include="Images\icons\tag_dark.png" />
+    <Resource Include="Images\icons\textfield.png" />
+    <Resource Include="Images\icons\text_list_bullets.png" />
+    <Resource Include="Images\icons\text_numeric.png" />
+    <Resource Include="Images\icons\text_signature.png" />
+    <Resource Include="Images\icons\tick.png" />
+    <Resource Include="Images\icons\timeline_marker.png" />
+    <Resource Include="Images\icons\world.png" />
+    <Resource Include="Images\icons\zoom.png" />
     <Resource Include="Images\icon_16.ico" />
     <Resource Include="Images\rdaex_splash.jpg" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.VisualBasic" Version="10.3.0" />
-    <PackageReference Include="Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers" Version="0.3.261602">
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.1" />
   </ItemGroup>
 </Project>

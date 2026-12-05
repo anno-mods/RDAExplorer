@@ -1,0 +1,9 @@
+<Project>
+  <!-- The pinned AnnoRDA migration updated xUnit but its custom assertions still
+       derive from AssertActualExpectedException, removed in newer xUnit versions.
+       Retain its original assertion API without modifying the submodule checkout. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'AnnoRDA.Tests'">
+    <PackageReference Update="xunit.core" Version="2.4.1" />
+    <PackageReference Update="xunit.assert.source" Version="2.4.1" />
+  </ItemGroup>
+</Project>

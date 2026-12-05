@@ -1,4 +1,7 @@
-﻿namespace AnnoModificationManager4.Misc
+﻿using System.Collections.Generic;
+using System.Linq;
+
+namespace AnnoModificationManager4.Misc
 {
     public class SaveFileDialog
     {
